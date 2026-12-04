@@ -89,7 +89,7 @@ bind :: proc(stmt: ^Stmt, args: ..any, loc := #caller_location) -> (rc: Result_C
 			}
 			continue
 		}
-		if arg_variant, ok := arg_info.variant.(runtime.Type_Info_Union); ok {
+		if arg_variant, ok := arg_info.variant.(^runtime.Type_Info_Union); ok {
 			if !arg_variant.no_nil && len(arg_variant.variants) != 1 {
 				log.errorf(
 					"Only Maybe(T) is supported as union argument, %v not accepted.",
@@ -103,15 +103,15 @@ bind :: proc(stmt: ^Stmt, args: ..any, loc := #caller_location) -> (rc: Result_C
 		}
 		rc = Result_Code.Ok
 		#partial switch arg_variant in arg_info.variant {
-		case runtime.Type_Info_Integer:
+		case ^runtime.Type_Info_Integer:
 			value, ok := reflect.as_i64(arg)
 			assert(ok)
 			rc = bind_int64(stmt, arg_idx, value)
-		case runtime.Type_Info_Float:
+		case ^runtime.Type_Info_Float:
 			value, ok := reflect.as_f64(arg)
 			assert(ok)
 			rc = bind_double(stmt, arg_idx, value)
-		case runtime.Type_Info_String:
+		case ^runtime.Type_Info_String:
 			switch a in arg {
 			case string:
 				rc = bind_text(stmt, arg_idx, cstring(raw_data(a)), cast(i32)len(a), nil)
@@ -122,11 +122,11 @@ bind :: proc(stmt: ^Stmt, args: ..any, loc := #caller_location) -> (rc: Result_C
 			case cstring16:
 				rc = bind_text16(stmt, arg_idx, a, -1, nil)
 			}
-		case runtime.Type_Info_Boolean:
+		case ^runtime.Type_Info_Boolean:
 			value, ok := reflect.as_bool(arg)
 			assert(ok)
 			rc = bind_int(stmt, arg_idx, cast(i32)value)
-		case runtime.Type_Info_Array:
+		case ^runtime.Type_Info_Array:
 			if arg_variant.elem.id != u8 {
 				log.errorf("Unsupported bind type: %v.", arg_variant, location = loc)
 				return .Error

@@ -339,7 +339,7 @@ exec_all_callback :: proc(
 		if !is_sql_valid(leftover) do break
 
 		stmt, rc = prepare(db, leftover, tail = &leftover)
-		if rc != .Ok { rc = finalize(stmt); return }
+		if rc != .Ok {rc = finalize(stmt); return}
 
 		init := true
 		ncols: i32
@@ -523,7 +523,7 @@ read_row_into_struct :: proc(
 	t: T,
 	ok: bool,
 ) where intrinsics.type_is_struct(T) {
-	struct_info := rt.type_info_base(type_info_of(T)).variant.(rt.Type_Info_Struct)
+	struct_info := rt.type_info_base(type_info_of(T)).variant.(^rt.Type_Info_Struct)
 	if struct_info.soa_kind != .None {
 		log.error("#soa structs not accepted.", location = loc)
 		return
@@ -539,7 +539,7 @@ read_row_into_struct :: proc(
 		col_type := column_type(stmt, col_idx)
 		field_base := rt.type_info_base(field)
 		field_offs := struct_info.offsets[field_idx]
-		if un, ok := field_base.variant.(rt.Type_Info_Union); ok {
+		if un, ok := field_base.variant.(^rt.Type_Info_Union); ok {
 			if !un.no_nil && len(un.variants) != 1 {
 				log.errorf(
 					"Only Maybe(T) is supported as union argument, %v not accepted",
@@ -551,7 +551,7 @@ read_row_into_struct :: proc(
 			field_base = un.variants[0]
 		}
 		#partial switch field_variant in field_base.variant {
-		case rt.Type_Info_Boolean:
+		case ^rt.Type_Info_Boolean:
 			if col_type != .Integer {
 				log.errorf(
 					"Type mismatch: %v <- %v",
@@ -579,7 +579,7 @@ read_row_into_struct :: proc(
 				)
 				return
 			}
-		case rt.Type_Info_Enum:
+		case ^rt.Type_Info_Enum:
 			if col_type == .Integer {
 				value := column_int64(stmt, col_idx)
 				switch field.size {
@@ -641,7 +641,7 @@ read_row_into_struct :: proc(
 				)
 				return
 			}
-		case rt.Type_Info_Float:
+		case ^rt.Type_Info_Float:
 			if col_type != .Float {
 				log.errorf(
 					"Type mismatch: %v <- %v",
@@ -667,7 +667,7 @@ read_row_into_struct :: proc(
 				)
 				return
 			}
-		case rt.Type_Info_Integer:
+		case ^rt.Type_Info_Integer:
 			if col_type != .Integer {
 				log.errorf(
 					"Type mismatch: %v <- %v",
@@ -695,7 +695,7 @@ read_row_into_struct :: proc(
 				)
 				return
 			}
-		case rt.Type_Info_String:
+		case ^rt.Type_Info_String:
 			if col_type != .Text {
 				log.errorf(
 					"Type mismatch: %v <- %v",
@@ -730,7 +730,7 @@ read_row_into_struct :: proc(
 				}
 			}
 
-		case rt.Type_Info_Array:
+		case ^rt.Type_Info_Array:
 			if col_type != .Blob {
 				log.errorf(
 					"Type mismatch: %v <- %v",
